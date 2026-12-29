@@ -65,6 +65,7 @@
     userFyN: 0,
     scopeBuf: [],
     logRows: [],
+    trail: [],
   };
 
   function adaptiveParams(m) {
@@ -94,6 +95,7 @@
     state.fFeltN = 0; state.fyOnRobotN = 0; state.userFyN = 0; state.dqCueDeg = 0;
     state.scopeBuf = [];
     state.logRows = [];
+    state.trail = [];
     resetCueEpisode();
     elScore.innerHTML =
       "等待试次：点击 <b>触发左转/右转</b> 或 <b>盲测随机转向</b>，看到箱体变金与橙色提示箭头后，<br/>" +
@@ -282,9 +284,19 @@
     const userFy = state.dragging ? state.dragY * 8.5 : 0.0;
     state.userFyN = userFy;
     const isVetoDrag = tr && state.dragging && (state.dragY * tr.dir < -0.25) && state.t < tr.tTurn + 0.5;
-    const humWzDes = (state.dragging && Math.abs(state.dragY) > 0.08 && !isVetoDrag)
-      ? state.dragY * 0.42
+    const humWzDes = (state.dragging && Math.abs(state.dragY) > 0.06 && !isVetoDrag)
+      ? state.dragY * 0.45
       : 0.0;
+
+    // Free-drag Passive Admittance Follow when no planned robot turn is overriding:
+    // Dragging the box left/right pulls the robot smoothly into a cooperative turn!
+    const inFreeMode = !tr || state.t < tr.tTurn || tr.vetoAborted;
+    if (inFreeMode && state.dragging && Math.abs(state.dragY) > 0.08 && !isVetoDrag) {
+      robWzDes = state.dragY * 0.40;
+      robVxDes = Math.max(0.08, Math.min(0.35, 0.22 + state.dragX * 0.14));
+    } else if (inFreeMode && state.dragging && Math.abs(state.dragX) > 0.10) {
+      robVxDes = Math.max(0.05, Math.min(0.38, 0.25 + state.dragX * 0.15));
+    }
 
     state.rVx += ((robVxDes - state.rVx) / 0.18) * DT;
     state.robWz += ((robWzDes - state.robWz) / 0.14) * DT;
@@ -294,6 +306,10 @@
     state.rYaw += state.robWz * DT;
     state.rx += state.rVx * Math.cos(state.rYaw) * DT;
     state.ry += state.rVx * Math.sin(state.rYaw) * DT;
+    if (state.trail.length === 0 || Math.hypot(state.rx - state.trail[state.trail.length - 1][0], state.ry - state.trail[state.trail.length - 1][1]) > 0.09) {
+      state.trail.push([state.rx, state.ry]);
+      if (state.trail.length > 70) state.trail.shift();
+    }
     // Human relative yaw twist (relaxes smoothly when aligned)
     state.boxTwist += ((state.robWz - state.humWz) * 0.55 - state.boxTwist * 2.4) * DT;
     state.boxTwist = Math.max(-0.42, Math.min(0.42, state.boxTwist));
@@ -381,8 +397,10 @@
       elStatus.textContent = "🔄 机器人正在转向 — 请拖拽鼠标保持人机同步！";
     } else if (tr) {
       elStatus.textContent = "⏳ 已排期转向 — 等待提前触觉提示触发...";
+    } else if (state.dragging && Math.abs(state.dragY) > 0.08) {
+      elStatus.textContent = `🖐 柔顺导纳跟随中：你正在向${state.dragY > 0 ? "左" : "右"}施力（${userFy >= 0 ? "+" : ""}${userFy.toFixed(1)} N），天工 3.0 跟随转向中`;
     } else {
-      elStatus.textContent = "🚶 天工 3.0 稳定直行抱箱中（50 Hz）— 可直接在 3D 画面或右侧面板拖拽施力！";
+      elStatus.textContent = "🚶 天工 3.0 稳定直行抱箱中（50 Hz）— 直接左右拖拽可引导机器人转弯，或点右侧触发主动提示！";
     }
 
     const frac = Math.max(0, Math.min(1, state.tankE / E_MAX));
@@ -498,6 +516,21 @@
         vctx.closePath();
         vctx.fill();
       }
+    }
+
+    // 1b) Glowing floor trajectory breadcrumb trail so turns are unmistakably visible
+    if (state.trail.length > 1) {
+      vctx.strokeStyle = "rgba(56, 189, 248, 0.78)";
+      vctx.lineWidth = 3.2;
+      vctx.beginPath();
+      let started = false;
+      for (const pt of state.trail) {
+        const p = project([pt[0], pt[1], 0.02], cam, W, H);
+        if (!p) { started = false; continue; }
+        if (!started) { vctx.moveTo(p.sx, p.sy); started = true; }
+        else vctx.lineTo(p.sx, p.sy);
+      }
+      vctx.stroke();
     }
 
     // Collect depth-sorted 3D drawables
@@ -672,13 +705,14 @@
     drawList.sort((a, b) => b.depth - a.depth);
     for (const item of drawList) item.fn();
 
-    // Subtle overlay hint
-    vctx.fillStyle = "rgba(15, 23, 42, 0.72)";
-    vctx.fillRect(10, 10, 295, 24);
+    // Subtle overlay hint + live heading compass
+    vctx.fillStyle = "rgba(15, 23, 42, 0.76)";
+    vctx.fillRect(10, 10, 395, 24);
     vctx.fillStyle = "#e2e8f0";
     vctx.font = "600 11px Inter, Microsoft YaHei, sans-serif";
     vctx.textAlign = "left";
-    vctx.fillText("3D 实时视图 · 按住左键拖拽施力 | 滚轮缩放", 18, 26);
+    const yawDeg = (((state.rYaw * 180 / Math.PI) % 360) + 360) % 360;
+    vctx.fillText(`3D 实时视图 · 航向 ${yawDeg.toFixed(0)}° · ω_R=${state.robWz >= 0 ? "+" : ""}${state.robWz.toFixed(2)} rad/s | 拖拽可引导转向`, 16, 26);
   }
 
   function drawPadAndScope() {
