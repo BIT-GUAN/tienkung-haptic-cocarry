@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plan-Sourced Haptic Turn Cues &amp; Bidirectional Negotiation for Humanoid Co-Carrying</title>
+  <meta name="description" content="Post-policy reference-layer haptic turn cues, 3-harmonic gait-phase sway cancellation, and energy-tank pre-turn veto negotiation on a 65.8 kg TienKung 3.0 humanoid." />
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Plan-Sourced Haptic Turn Cues for Humanoid Co-Carrying" />
+  <meta property="og:description" content="Frozen 23-DoF RL locomotion + 600 ms preview timing law + Energy-Tank Pre-Turn Veto-Abort on 65.8 kg TienKung 3.0." />
+  <meta property="og:image" content="static/images/social_preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Google Scholar Citation Metadata -->
+  <meta name="citation_title" content="Plan-Sourced Haptic Turn Cues and Bidirectional Negotiation for Humanoid Co-Carrying" />
+  <meta name="citation_author" content="Guan, Ruipeng" />
+  <meta name="citation_publication_date" content="2026" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="static/css/style.css" />
+</head>
+<body>
+
+  <!-- Sticky Navigation -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top"><span class="brand-dot"></span>TienKung 3.0 · Haptic Co-Carrying</a>
+      <nav class="nav-links">
+        <a href="#teaser">3D Demos</a>
+        <a href="#sandbox">Interactive Sandbox</a>
+        <a href="#method">Method</a>
+        <a href="#sim-results">Coupled Sim</a>
+        <a href="#hardware">Real Hardware</a>
+        <a href="#bibtex">BibTeX</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section (Nerfies Paradigm) -->
+  <section id="top" class="hero">
+    <div class="container">
+      <div class="venue-badge">Full-Size Humanoid Physical HRI · TienKung 3.0 (65.8 kg)</div>
+      <h1>Plan-Sourced Haptic Turn Cues &amp; Bidirectional Negotiation for Humanoid Co-Carrying</h1>
+      <div class="authors">
+        <a href="https://github.com/BIT-GUAN" target="_blank" rel="noopener">Ruipeng Guan</a><sup>1</sup>
+        &nbsp;·&nbsp; Co-Carrying Research Team<sup>1</sup>
+      </div>
+      <div class="affil"><sup>1</sup>School of Mechatronical Engineering, Beijing Institute of Technology (BIT)</div>
+
+      <div class="action-bar">
+        <a class="btn btn-accent" href="#sandbox">🖐 Try Interactive Browser Demo</a>
+        <a class="btn btn-primary" href="#teaser">▶ 3D MuJoCo Comparisons</a>
+        <a class="btn btn-outline" href="#method">📐 Control Architecture</a>
+        <a class="btn btn-outline" href="#hardware">🤖 Real TienKung 3.0 Data</a>
+        <a class="btn btn-outline" href="#bibtex">📋 BibTeX</a>
+      </div>
+
+      <!-- Key Quantitative Takeaways -->
+      <div class="metric-grid">
+        <div class="metric-card">
+          <div class="metric-val green">−96%</div>
+          <div class="metric-lbl">Turn-Sync Error (520 ms → 20 ms;<br/><b>0 ms</b> @ 4 kg load-adaptive)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val teal">−240 ms</div>
+          <div class="metric-lbl">Pre-Turn Partner Veto Detection<br/>(<b>F<sub>pk</sub> −43%</b>, Box Twist <b>−88%</b>)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val gold">20 / 20</div>
+          <div class="metric-lbl">Real TienKung 3.0 Standing<br/>Double-Blind Recognition (0/4 FA)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">0 Retrain</div>
+          <div class="metric-lbl">Post-Policy Reference-Layer Overlay<br/>on Frozen 23-DoF RL Gait (50 Hz)</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Hero Teaser: Real 3D MuJoCo Side-by-Side WebP Animations -->
+  <section id="teaser" class="section">
+    <div class="container">
+      <h2>Real-Time 3D Coupled MuJoCo Comparisons (Frozen 23-DoF carry53)</h2>
+      <p class="lead">
+        All clips below are rendered directly from our <strong>1 kHz Newton's-3rd-Law Human–Box–Humanoid MuJoCo 4.0.1 simulator</strong>
+        running the exact deployable <code>840→23</code> ONNX locomotion policy on the official 65.8 kg TienKung 3.0 model (<code>evt2.xml</code>)
+        with deployment PD gains and zero policy retraining.
+      </p>
+
+      <div class="demo-pair">
+        <div class="media-card">
+          <img src="static/videos/demo_sync_compare.webp" alt="Silent baseline vs Closed-Loop 600 ms Preview Sync" />
+          <div class="media-caption">
+            <strong>(1) Anticipatory Turn Synchronization:</strong>
+            Left: Under <em>Silent</em> co-carrying, the human only detects turning drag after robot turn onset (+520 ms lag).
+            Right: Our <em>Closed-Loop 600 ms Preview + ACK</em> protocol transmits a bounded shoulder-roll nudge through the shared box ahead of the turn,
+            collapsing turn-sync error to <strong>20 ms</strong> (<strong>0 ms</strong> at 4 kg) and smoothly fading out upon partner compliance (ACK).
+          </div>
+        </div>
+
+        <div class="media-card">
+          <img src="static/videos/demo_veto_compare.webp" alt="Open-Loop vs Closed-Loop Energy-Tank Pre-Turn Veto-Abort" />
+          <div class="media-caption">
+            <strong>(2) Bidirectional Safety — Pre-Turn Partner Veto-Abort:</strong>
+            When the human partner perceives an obstacle and actively resists the cued turn, an <em>Open-Loop</em> controller (left) still commits 65.8 kg momentum into the turn (10.7 N peak conflict, 12.6° box twist).
+            Our <em>3-Harmonic Gait-Cancelled Energy-Tank</em> controller (right) detects opposition <strong>240 ms before scheduled turn onset</strong>, smoothly yields the cue, and aborts the turn safely (peak force <strong>−43%</strong>, box twist <strong>−88%</strong>, bipedal height <em>z</em><sub>min</sub> = 0.967 m).
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Abstract -->
+  <section id="abstract" class="section alt">
+    <div class="container">
+      <h2>Abstract</h2>
+      <p class="lead">
+        Most humanoid co-carrying controllers treat physical interaction strictly as a passive perception channel—inferring human motion intent from wrist forces so the robot can follow.
+        We investigate the reverse and bidirectional problem: <strong>can a full-size bipedal humanoid communicate planned turning intent—and negotiate a safe pre-turn abort if the human disagrees—through bounded haptic cues on top of a frozen whole-body RL locomotion policy?</strong>
+      </p>
+      <p style="color:#334155;">
+        Motivated by an audit of 95 human–human co-carrying demonstrations (H²-COMPACT) revealing opposite-sign bimanual translational power projections across 56.5% of moving frames, we introduce a <strong>post-policy reference-layer modulation architecture</strong> that superimposes bounded raised-cosine shoulder-roll offsets onto the 23-DoF targets of a frozen locomotion policy before fixed low-level PD tracking.
+        We derive an explicit timing law, <code>h_peak = h − T/2 − d_act(m)</code>, proving why a naive 300 ms preview arrives after turn onset while a ~600 ms preview places the physical force peak +140–160 ms ahead of the turn across 72 multi-speed/phase regimes.
+        Coupled 1 kHz human–box–humanoid MuJoCo experiments further expose a <em>standing-to-walking perceptual SNR gap</em> caused by bipedal gait sway, resolved via a <strong>3-harmonic gait-phase LMS sway canceller</strong>, load-adaptive cue scaling, <strong>cue-acknowledgment (ACK) early fade</strong>, and a bounded <strong>energy-tank veto monitor</strong>.
+        Standing hardware experiments on a 65.8 kg TienKung 3.0 humanoid characterize arm compliance across 468 s (27 events), contact transmission delays of 188–298 ms, and 20/20 double-blind cue recognition (0/4 false alarms).
+      </p>
+    </div>
+  </section>
+
+  <!-- Live Browser Interactive Sandbox -->
+  <section id="sandbox" class="section">
+    <div class="container">
+      <h2>Interactive Browser Sandbox (Drag the Box with Your Mouse!)</h2>
+      <p class="lead">
+        Experience the haptic turn cue, ACK early fade, and pre-turn Veto-Abort directly in your browser.
+        Click <strong>Trigger Left / Right</strong> or <strong>Blind Random Turn</strong>, wait for the golden box nudge, then <strong>drag left/right</strong> on the dark pad to either <em>cooperate</em> or <em>pull opposite to veto</em>!
+      </p>
+
+      <div class="sandbox-wrap">
+        <div class="sandbox-top">
+          <div id="sbStatus" class="sandbox-status">🚶 TienKung 3.0 walking straight (50 Hz) — Click a turn button or drag box to test</div>
+        </div>
+
+        <div class="sandbox-grid">
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="canvas-box">
+              <canvas id="simPad" width="540" height="270"></canvas>
+            </div>
+            <div class="canvas-box">
+              <canvas id="simScope" width="540" height="145"></canvas>
+            </div>
+          </div>
+
+          <div class="sandbox-ctrl">
+            <div class="ctrl-row">
+              <label for="sbProto">Control Protocol</label>
+              <select id="sbProto">
+                <option value="closed_loop_veto_abort" selected>Closed-Loop ACK + Veto-Abort</option>
+                <option value="closed_loop">Closed-Loop ACK + Tank</option>
+                <option value="open_loop">Open-Loop 600 ms</option>
+                <option value="silent">Silent (No Cue Baseline)</option>
+              </select>
+            </div>
+
+            <div class="ctrl-row">
+              <label for="sbMass">Carried Box Mass</label>
+              <select id="sbMass">
+                <option value="0.82" selected>0.82 kg (612 ms / 2.0°)</option>
+                <option value="2.5">2.50 kg (628 ms / 2.25°)</option>
+                <option value="4.0">4.00 kg (641 ms / 2.48°)</option>
+              </select>
+            </div>
+
+            <div>
+              <div class="ctrl-row" style="margin-bottom:5px;">
+                <label>Energy Tank Budget E(t)</label>
+                <span id="sbTankTxt" style="font-family:'JetBrains Mono',monospace;color:#34d399;font-weight:700;">0.200 / 0.20 J</span>
+              </div>
+              <div class="tank-bar-outer"><div id="sbTankBar" class="tank-bar-inner"></div></div>
+            </div>
+
+            <div class="sb-btn-row">
+              <button id="btnLeft" class="sb-btn sb-blue">◀ Trigger Left Turn</button>
+              <button id="btnRight" class="sb-btn sb-blue">Trigger Right Turn ▶</button>
+            </div>
+            <button id="btnBlind" class="sb-btn sb-gold">🎲 Blind Random Turn (Feel &amp; React!)</button>
+            <button id="btnReset" class="sb-btn sb-slate">↻ Reset Sandbox</button>
+
+            <div id="sbScore" class="score-box">
+              Ready. Click <b>Trigger Left / Right</b> or <b>Blind Random Turn</b>.<br/>
+              • Drag in the <b>same direction</b> as the orange cue arrow to synchronize &amp; trigger <b>ACK Fade</b>.<br/>
+              • Drag strongly in the <b>opposite direction</b> to simulate an obstacle &amp; trigger <b>Pre-Turn Veto-Abort</b>!
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Method & Control Architecture -->
+  <section id="method" class="section alt">
+    <div class="container">
+      <h2>Method: Post-Policy Reference-Layer Haptic Negotiation</h2>
+      <div class="media-card" style="margin-bottom:22px;">
+        <img src="static/images/fig1_system_overview.png" alt="Post-Policy Reference-Layer Haptic Cueing Architecture" />
+        <div class="media-caption">
+          <strong>Fig. 1. Post-Policy Reference-Layer Architecture:</strong>
+          The frozen 23-DoF carrying locomotion policy (<code>840→23</code>, 50 Hz) operates with strictly unclamped action history.
+          Bounded shoulder-roll haptic cues <code>δq_cue</code> are superimposed <em>after</em> policy inference and 8-arm reference clamping, directly upstream of fixed low-level PD tracking.
+        </div>
+      </div>
+
+      <div class="pillars">
+        <div class="pillar">
+          <h3>1. Load-Adaptive Preview Timing</h3>
+          <p>Compensates pulse half-width <code>T/2</code> and payload-dependent actuator lag <code>d_act(m)</code> so the physical shoulder peak consistently leads turn onset by +160 ms.</p>
+          <div class="eq-box">h_peak = h − T/2 − d_act(m)<br/>h(m) = clip(0.16 + T/2 + d_act(m))</div>
+        </div>
+
+        <div class="pillar gold">
+          <h3>2. 3-Harmonic Gait-Phase Canceller</h3>
+          <p>Uses the locomotion policy's own gait phase <code>φ(t)</code> to adapt a 7-weight LMS sway template during straight walking, then freezes weights during cue delivery to expose human ACK/veto forces cleanly.</p>
+          <div class="eq-box">F_net(t) = F_y(t) − wᵀΦ(φ(t))<br/>Φ = [1, sin/cos(2πφ, 4πφ, 6πφ)]</div>
+        </div>
+
+        <div class="pillar green">
+          <h3>3. ACK Fade &amp; Energy-Tank Veto</h3>
+          <p>Fades remaining pulse once human compliance drops resisting force (ACK). A bounded energy tank <code>E(t) ∈ [0, E_max]</code> guarantees passive energy injection and triggers pre-turn veto-abort upon strong opposition.</p>
+          <div class="eq-box">E_{k+1} = clip(E_k − (P_cue + P_opp)Δt)<br/>δq_out = α_D · α_tank(E) · α_ack · δq_raw</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Coupled Simulation Results -->
+  <section id="sim-results" class="section">
+    <div class="container">
+      <h2>Coupled Human–Box–Humanoid Simulation Results</h2>
+      <p class="lead">
+        Across 72 multi-speed/phase standalone regimes (18/18 peaking at +160 ms with <code>|ΔRMSE| ≤ 0.26%</code>) and 31 full 1 kHz coupled human–box–humanoid trials,
+        the closed-loop protocol delivers consistent turn synchronization and pre-turn veto safety without retraining the frozen gait policy.
+      </p>
+
+      <div class="media-card" style="margin-bottom:20px;">
+        <img src="static/images/fig_coupled_closedloop.png" alt="Coupled Human-Box-Humanoid Results: U-curve, ACK Sync, and Pre-Turn Veto" />
+        <div class="media-caption">
+          <strong>Fig. 2. Coupled Closed-Loop Benchmark (31 Trials, 100% Survival, z<sub>min</sub> = 0.966–0.967 m):</strong>
+          (a) Non-monotonic turn-sync U-curve across human delays <code>d_h ∈ {150, 250, 350} ms</code>, highlighting the standing <code>1.2°</code> gait-sway SNR gap and <code>0 ms</code> 4 kg load-adaptive sync;
+          (b) Yaw-rate timeline showing −500 ms lag reduction and ACK early fade (−140 ms);
+          (c) Partner veto detected at −240 ms pre-turn, cutting peak lateral force by 43% and box yaw twist by 88%.
+        </div>
+      </div>
+
+      <div class="media-card" style="margin-bottom:22px;">
+        <img src="static/images/fig_timing_response.png" alt="Physical Shoulder-Roll Timing Response across Preview Leads" />
+        <div class="media-caption">
+          <strong>Fig. 3. Mechanical Timing Law Verification (112 Regimes):</strong>
+          Actual shoulder-roll deflection relative to scheduled turn onset across 0 / 300 / 600 / 900 ms leads and 0 / 0.82 / 4 kg payloads.
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Condition (Coupled 1 kHz MuJoCo)</th>
+              <th>Box Mass</th>
+              <th>Lead / Amp</th>
+              <th>Signed Sync <em>t<sub>H</sub> − t<sub>R</sub></em></th>
+              <th>Sync Error |<em>G</em>|</th>
+              <th>Peak Force <em>F</em><sub>pk</sub></th>
+              <th>Box Twist RMS</th>
+              <th>Outcome</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Silent Baseline (No Cue)</td><td>0.82 kg</td><td>—</td><td>+520 ms</td><td>520 ms</td><td>10.27 N</td><td>5.21°</td><td>Human lags turn</td>
+            </tr>
+            <tr>
+              <td>Open-Loop 600 ms (Standing 1.2°)</td><td>0.82 kg</td><td>600 ms / 1.2°</td><td>+540 ms</td><td>540 ms</td><td>10.12 N</td><td>5.21°</td><td>Masked by gait sway</td>
+            </tr>
+            <tr>
+              <td>Open-Loop 300 ms (Walking 2.0°)</td><td>0.82 kg</td><td>300 ms / 2.0°</td><td>+360 ms</td><td>360 ms</td><td>9.81 N</td><td>5.19°</td><td>Still lags turn</td>
+            </tr>
+            <tr>
+              <td>Open-Loop 900 ms (Excessive Early)</td><td>0.82 kg</td><td>900 ms / 2.0°</td><td>−280 ms</td><td>280 ms</td><td>9.56 N</td><td>5.35°</td><td>Premature turn rebound</td>
+            </tr>
+            <tr class="highlight-row">
+              <td>Ours: Closed-Loop Adaptive + ACK</td><td>0.82 kg</td><td>612 ms / 2.0°</td><td>+20 ms</td><td>20 ms (−96%)</td><td>9.83 N</td><td>5.18°</td><td>ACK fade @ −140 ms</td>
+            </tr>
+            <tr class="highlight-row">
+              <td>Ours: Closed-Loop Adaptive (Heavy)</td><td>4.00 kg</td><td>641 ms / 2.48°</td><td>0 ms</td><td>0 ms (−100%)</td><td>9.46 N</td><td>5.12°</td><td>Exact sync under 4 kg</td>
+            </tr>
+            <tr>
+              <td>Partner Veto · Open-Loop 600 ms</td><td>0.82 kg</td><td>600 ms / 2.0°</td><td>Veto</td><td>—</td><td>10.66 N</td><td>12.55°</td><td>Ignores partner veto</td>
+            </tr>
+            <tr class="highlight-row">
+              <td>Partner Veto · Ours (Energy-Tank Abort)</td><td>0.82 kg</td><td>612 ms / 2.0°</td><td>Veto @ −240 ms</td><td>—</td><td>6.09 N (−43%)</td><td>1.49° (−88%)</td><td>Safe pre-turn abort</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Real Hardware Section -->
+  <section id="hardware" class="section alt">
+    <div class="container">
+      <h2>Real 65.8 kg TienKung 3.0 Hardware Validation</h2>
+      <p class="lead">
+        Hardware experiments on our physical 65.8 kg TienKung 3.0 humanoid equipped with dual KWR75 6-axis wrist F/T sensors (1 kHz) and custom PETG box cradles validate standing compliance, contact latency, and double-blind turn-cue recognition.
+      </p>
+
+      <div class="demo-pair">
+        <div class="media-card">
+          <img src="static/images/fig4_real_admittance.png" alt="Real TienKung 3.0 Standing Reference-Layer Admittance" />
+          <div class="media-caption">
+            <strong>Fig. 4. Physical Reference-Layer Admittance (468 s Valid UDP, 27 Events):</strong>
+            Three stiffness groups (<em>K</em><sub>adm</sub> ∈ {60, 35, 18} N·m/rad) on standing TienKung 3.0 with factory PD gains untouched achieve 0.16°–0.80° dynamic RMS tracking (<em>r</em> = 0.95–0.99).
+          </div>
+        </div>
+
+        <div class="media-card">
+          <img src="static/images/fig5_expAB_cue_recognition.png" alt="Physical Contact Delay Calibration and 20/20 Double-Blind Recognition" />
+          <div class="media-caption">
+            <strong>Fig. 5. Exp A Force–Delay Calibration &amp; Exp B Double-Blind Standing Recognition:</strong>
+            Measured physical contact transmission delays <em>d<sub>c</sub></em> = 188–298 ms across 0.6° / 1.2° / 2.5° shoulder-roll and diff-pitch cues; <strong>20/20</strong> correct formal recognition (including 0/4 null false alarms) on a 0.80–0.84 kg carried box.
+          </div>
+        </div>
+      </div>
+
+      <div class="notice-box">
+        <strong>Evidence Boundary &amp; Ongoing Work:</strong>
+        Standing admittance (468 s), contact-delay calibration (188–298 ms), standing double-blind recognition (<em>N</em>=2 blinded co-authors, 20/20), cross-engine MuJoCo Sim2Sim (112 standalone + 31 coupled trials), and the <code>node1</code> real-time deployment bundle (<code>carry53_node1_pack.tar.gz</code>, 5/5 offline unit checks passed) are completed and verified.
+        Integrated dynamic human–humanoid co-carrying trials on physical <code>node1</code> with external naive participants are the active final hardware milestone.
+      </div>
+    </div>
+  </section>
+
+  <!-- BibTeX -->
+  <section id="bibtex" class="section">
+    <div class="container">
+      <h2>BibTeX</h2>
+      <div class="bib-wrap">
+        <button id="copyBib" class="copy-btn">Copy</button>
+        <pre id="bibText" style="margin:0;">@article{guan2026haptic_cocarry,
+  title   = {Plan-Sourced Haptic Turn Cues and Bidirectional Negotiation for Humanoid Co-Carrying},
+  author  = {Guan, Ruipeng and Co-Carrying Research Team},
+  journal = {IEEE Robotics and Automation Letters (Preprint)},
+  year    = {2026},
+  note    = {Project Page: https://bit-guan.github.io/}
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      Beijing Institute of Technology · School of Mechatronical Engineering · TienKung 3.0 Co-Carrying Project<br/>
+      Website design inspired by the <a href="https://nerfies.github.io" target="_blank" rel="noopener">Nerfies</a> &amp; <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank" rel="noopener">Academic Project Page</a> paradigm.
+    </div>
+  </footer>
+
+  <script src="static/js/interactive_demo.js"></script>
+  <script>
+    document.getElementById("copyBib").addEventListener("click", function () {
+      const txt = document.getElementById("bibText").innerText;
+      navigator.clipboard.writeText(txt).then(() => {
+        this.textContent = "Copied ✓";
+        setTimeout(() => (this.textContent = "Copy"), 1600);
+      });
+    });
+  </script>
+</body>
+</html>
