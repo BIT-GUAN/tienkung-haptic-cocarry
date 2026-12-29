@@ -304,9 +304,39 @@ body {
 }
 .sandbox-grid {
   display: grid;
-  grid-template-columns: 1.25fr 1fr;
-  gap: 18px;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 16px;
   align-items: start;
+}
+.cam-bar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.cam-btn {
+  background: #1e293b;
+  color: #cbd5e1;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cam-btn.active, .cam-btn:hover {
+  background: #0284c7;
+  color: #fff;
+  border-color: #38bdf8;
+}
+.metrics-strip {
+  background: #020617;
+  border: 1px solid #334155;
+  border-radius: 7px;
+  padding: 6px 10px;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 0.77rem;
+  color: #cbd5e1;
 }
 .canvas-box {
   background: #020617;
@@ -315,13 +345,13 @@ body {
   overflow: hidden;
   position: relative;
 }
-#simPad, #simScope {
+#sim3D, #simPad, #simScope {
   width: 100%;
   display: block;
   touch-action: none;
 }
-#simPad { cursor: grab; }
-#simPad:active { cursor: grabbing; }
+#sim3D, #simPad { cursor: grab; }
+#sim3D:active, #simPad:active { cursor: grabbing; }
 .sandbox-ctrl {
   display: flex;
   flex-direction: column;

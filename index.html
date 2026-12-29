@@ -52,7 +52,7 @@
       <div class="affil"><sup>1</sup>School of Mechatronical Engineering, Beijing Institute of Technology (BIT)</div>
 
       <div class="action-bar">
-        <a class="btn btn-accent" href="#sandbox">🖐 Try Interactive Browser Demo</a>
+        <a class="btn btn-accent" href="#sandbox">🖐 3D 鼠标拖拽交互仿真 (Live)</a>
         <a class="btn btn-primary" href="https://github.com/BIT-GUAN/tienkung-haptic-cocarry" target="_blank" rel="noopener">💻 GitHub Repo</a>
         <a class="btn btn-outline" href="#teaser">▶ 3D MuJoCo Demos</a>
         <a class="btn btn-outline" href="#method">📐 Control Architecture</a>
@@ -132,43 +132,75 @@
     </div>
   </section>
 
-  <!-- Live Browser Interactive Sandbox -->
+  <!-- Live 3D Mouse-Drag Interactive Simulator (Moved prominently above Method) -->
   <section id="sandbox" class="section">
     <div class="container">
-      <h2>Interactive Browser Sandbox (Drag the Box with Your Mouse!)</h2>
+      <h2>3D Interactive Mouse-Drag Co-Carrying Simulator (Live in Browser)</h2>
       <p class="lead">
-        Experience the haptic turn cue, ACK early fade, and pre-turn Veto-Abort directly in your browser.
-        Click <strong>Trigger Left / Right</strong> or <strong>Blind Random Turn</strong>, wait for the golden box nudge, then <strong>drag left/right</strong> on the dark pad to either <em>cooperate</em> or <em>pull opposite to veto</em>!
+        无需安装任何环境，直接在浏览器里体验 <strong>65.8 kg 天工 3.0 鼠标拖拽协同搬运仿真</strong>！
+        点击右侧 <strong>触发左转 / 右转</strong> 或 <strong>盲测随机转向</strong>，看到 3D 共享箱体变金并出现橙色触觉提示箭头后，
+        直接在 <strong>左侧 3D 视口或右侧力控面板按住左键拖拽</strong>：同向拖动体验 <em>600 ms 提前同步 + ACK 淡出</em>，反向猛拉体验 <em>能量罐提前拒转熔断 (Veto-Abort)</em>！
       </p>
 
       <div class="sandbox-wrap">
         <div class="sandbox-top">
-          <div id="sbStatus" class="sandbox-status">🚶 TienKung 3.0 walking straight (50 Hz) — Click a turn button or drag box to test</div>
+          <div id="sbStatus" class="sandbox-status">🚶 天工 3.0 稳定直行抱箱中（50 Hz）— 可直接在 3D 画面或右侧面板拖拽施力！</div>
         </div>
 
         <div class="sandbox-grid">
-          <div style="display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;flex-direction:column;gap:10px;">
             <div class="canvas-box">
-              <canvas id="simPad" width="540" height="270"></canvas>
+              <canvas id="sim3D" width="620" height="390"></canvas>
+            </div>
+            <div class="cam-bar">
+              <button class="cam-btn active" data-cam="chase">追尾斜视角 (3D)</button>
+              <button class="cam-btn" data-cam="top">俯视顶视图</button>
+              <button class="cam-btn" data-cam="side">侧面步态视角</button>
+              <span style="margin-left:auto;font-size:0.78rem;color:#94a3b8;">快捷键：A 左转 · D 右转 · B 盲测 · R 重置</span>
             </div>
             <div class="canvas-box">
-              <canvas id="simScope" width="540" height="145"></canvas>
+              <canvas id="simScope" width="620" height="145"></canvas>
             </div>
           </div>
 
           <div class="sandbox-ctrl">
+            <div class="canvas-box">
+              <canvas id="simPad" width="380" height="205"></canvas>
+            </div>
+
+            <div>
+              <div class="ctrl-row" style="margin-bottom:4px;">
+                <label>能量罐安全预算 E(t)</label>
+                <span id="sbTankTxt" style="font-family:'JetBrains Mono',monospace;color:#34d399;font-weight:700;">0.200 / 0.20 J</span>
+              </div>
+              <div class="tank-bar-outer"><div id="sbTankBar" class="tank-bar-inner"></div></div>
+            </div>
+
+            <div id="sbMetrics" class="metrics-strip">t=0.0s | 手感力:+0.00N | 你的施力:+0.0N | 正常</div>
+
             <div class="ctrl-row">
-              <label for="sbProto">Control Protocol</label>
+              <label for="sbProto">控制协议</label>
               <select id="sbProto">
-                <option value="closed_loop_veto_abort" selected>Closed-Loop ACK + Veto-Abort</option>
-                <option value="closed_loop">Closed-Loop ACK + Tank</option>
-                <option value="open_loop">Open-Loop 600 ms</option>
-                <option value="silent">Silent (No Cue Baseline)</option>
+                <option value="closed_loop_veto_abort" selected>闭环 ACK + 拒转熔断 (推荐)</option>
+                <option value="closed_loop">闭环 ACK + 能量罐</option>
+                <option value="open_loop">开环 600 ms 固定脉冲</option>
+                <option value="silent">Silent 无提示基线</option>
               </select>
             </div>
 
             <div class="ctrl-row">
-              <label for="sbMass">Carried Box Mass</label>
+              <label for="sbLead">提示提前量</label>
+              <select id="sbLead">
+                <option value="auto" selected>Auto 负载自适应 (~612–641 ms)</option>
+                <option value="0">0 ms (同步提示)</option>
+                <option value="300">300 ms</option>
+                <option value="600">600 ms</option>
+                <option value="900">900 ms (过早提示)</option>
+              </select>
+            </div>
+
+            <div class="ctrl-row">
+              <label for="sbMass">搬运箱重</label>
               <select id="sbMass">
                 <option value="0.82" selected>0.82 kg (612 ms / 2.0°)</option>
                 <option value="2.5">2.50 kg (628 ms / 2.25°)</option>
@@ -176,25 +208,21 @@
               </select>
             </div>
 
-            <div>
-              <div class="ctrl-row" style="margin-bottom:5px;">
-                <label>Energy Tank Budget E(t)</label>
-                <span id="sbTankTxt" style="font-family:'JetBrains Mono',monospace;color:#34d399;font-weight:700;">0.200 / 0.20 J</span>
-              </div>
-              <div class="tank-bar-outer"><div id="sbTankBar" class="tank-bar-inner"></div></div>
-            </div>
-
             <div class="sb-btn-row">
-              <button id="btnLeft" class="sb-btn sb-blue">◀ Trigger Left Turn</button>
-              <button id="btnRight" class="sb-btn sb-blue">Trigger Right Turn ▶</button>
+              <button id="btnLeft" class="sb-btn sb-blue">◀ 触发左转 (A)</button>
+              <button id="btnRight" class="sb-btn sb-blue">触发右转 (D) ▶</button>
             </div>
-            <button id="btnBlind" class="sb-btn sb-gold">🎲 Blind Random Turn (Feel &amp; React!)</button>
-            <button id="btnReset" class="sb-btn sb-slate">↻ Reset Sandbox</button>
+            <button id="btnBlind" class="sb-btn sb-gold">🎲 盲测随机转向（靠手感辨识或拒转！）</button>
+            <div class="sb-btn-row" style="grid-template-columns:1fr 1fr 1fr;">
+              <button id="btnPause" class="sb-btn sb-slate">⏸ 暂停</button>
+              <button id="btnReset" class="sb-btn sb-slate">↻ 重置</button>
+              <button id="btnExport" class="sb-btn" style="background:#059669;">💾 CSV</button>
+            </div>
 
             <div id="sbScore" class="score-box">
-              Ready. Click <b>Trigger Left / Right</b> or <b>Blind Random Turn</b>.<br/>
-              • Drag in the <b>same direction</b> as the orange cue arrow to synchronize &amp; trigger <b>ACK Fade</b>.<br/>
-              • Drag strongly in the <b>opposite direction</b> to simulate an obstacle &amp; trigger <b>Pre-Turn Veto-Abort</b>!
+              等待试次：点击 <b>触发左转/右转</b> 或 <b>盲测随机转向</b>，看到箱体变金与橙色提示箭头后，<br/>
+              • <b>同向拖拽</b>（左侧 3D 视口或右侧力控面板均可）→ 协同转向 + 触发 <b>ACK 淡出</b>；<br/>
+              • <b>反向猛拉</b> → 模拟障碍物拒转，触发 <b>能量罐提前熔断 (Veto-Abort)</b>！
             </div>
           </div>
         </div>
